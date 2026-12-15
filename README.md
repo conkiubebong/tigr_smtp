@@ -21,3 +21,13 @@ import smtp
 ## Origin
 
 lettre/lettre (MIT) and emersion/go-smtp (MIT)
+
+## Capabilities
+
+- `smtp_reply`: parses single- and multi-line SMTP replies.
+- `ehlo`, `starttls`, `auth_plain`: builds extension and authentication
+  commands without retaining credentials.
+- `data_body`: dot-stuffs message data and terminates DATA safely.
+
+Runtime: DaoMai/Tigr on Windows x64; no third-party module dependencies. The
+caller owns sockets, TLS, credential lifetime and server policy.
