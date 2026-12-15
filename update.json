@@ -4,11 +4,27 @@
   "summary": "Sans-IO SMTP/ESMTP reply parser and command builder with AUTH PLAIN, STARTTLS and dot-stuffed DATA.",
   "domain": "networking",
   "use_when": "Drive an SMTP submission session over a caller-owned TCP or TLS transport.",
-  "keywords": ["smtp", "esmtp", "starttls", "auth", "email", "submission"],
-  "latest": "",
-  "versions": {},
+  "keywords": [
+    "smtp",
+    "esmtp",
+    "starttls",
+    "auth",
+    "email",
+    "submission"
+  ],
+  "latest": "v0.1.0",
+  "versions": {
+    "v0.1.0": {
+      "url": "https://github.com/conkiubebong/tigr_smtp/releases/download/v0.1.0/tigr_smtp-v0.1.0.zip",
+      "sha256": "c9ee7f60dae1468177ee3e0937a1f1ffc2c145b6f52ff5a332385a00b9d8afe7",
+      "date": "2026-12-16",
+      "dependencies": {}
+    }
+  },
   "imports": [
     "smtp"
   ],
-  "verified_targets": []
+  "verified_targets": [
+    "windows-x64"
+  ]
 }
