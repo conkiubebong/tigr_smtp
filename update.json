@@ -12,11 +12,17 @@
     "email",
     "submission"
   ],
-  "latest": "v0.1.0",
+  "latest": "v0.1.1",
   "versions": {
     "v0.1.0": {
       "url": "https://github.com/conkiubebong/tigr_smtp/releases/download/v0.1.0/tigr_smtp-v0.1.0.zip",
       "sha256": "c9ee7f60dae1468177ee3e0937a1f1ffc2c145b6f52ff5a332385a00b9d8afe7",
+      "date": "2026-12-16",
+      "dependencies": {}
+    },
+    "v0.1.1": {
+      "url": "https://github.com/conkiubebong/tigr_smtp/releases/download/v0.1.1/tigr_smtp-v0.1.1.zip",
+      "sha256": "81154747c6d3a2d7e2ebbdbedbf70c5cb7bb99b6db372a77ee87a5e728ae170f",
       "date": "2026-12-16",
       "dependencies": {}
     }
