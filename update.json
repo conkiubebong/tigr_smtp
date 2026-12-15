@@ -1,0 +1,14 @@
+{
+  "name": "tigr_smtp",
+  "description": "SMTP and ESMTP sans-IO client commands AUTH STARTTLS and message submission.",
+  "summary": "",
+  "domain": "",
+  "use_when": "",
+  "keywords": [],
+  "latest": "",
+  "versions": {},
+  "imports": [
+    "smtp"
+  ],
+  "verified_targets": []
+}
