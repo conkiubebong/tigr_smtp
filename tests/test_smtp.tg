@@ -1,0 +1,43 @@
+from smtp import auth_plain, data_body, smtp_reply, starttls, ehlo
+
+class Test:
+    passed: int
+    failed: int
+    def __init__(self) -> None:
+        self.passed = 0
+        self.failed = 0
+    def ok(self, value: bool, name: str) -> None:
+        if value: self.passed += 1
+        else:
+            self.failed += 1
+            print("FAIL " + name)
+
+def ascii_bytes(text: str) -> list[int]:
+    out: list[int] = []
+    for ch in text: out.append(ord(ch))
+    return out
+
+def contains(data: list[int], needle: list[int]) -> bool:
+    i: int = 0
+    while i + len(needle) <= len(data):
+        good: bool = True
+        j: int = 0
+        while j < len(needle):
+            if data[i + j] != needle[j]: good = False
+            j += 1
+        if good: return True
+        i += 1
+    return False
+
+t: Test = Test()
+r = smtp_reply(ascii_bytes("220-example.test\r\n220 ready\r\n"))
+t.ok(r.complete and r.code == 220 and len(r.lines) == 2, "multiline reply")
+t.ok(smtp_reply(ascii_bytes("250-a\r\n550 bad\r\n")).error == "reply-code-mismatch", "reply mismatch")
+t.ok(ehlo("client")[0:4] == [69, 72, 76, 79], "EHLO")
+t.ok(starttls()[0:8] == [83, 84, 65, 82, 84, 84, 76, 83], "STARTTLS")
+t.ok(len(auth_plain("user", "pass")) > 12, "AUTH PLAIN")
+body = data_body("hello\n.secret\nbye")
+t.ok(body[len(body) - 3:len(body)] == [46, 13, 10], "DATA terminator")
+t.ok(contains(body, [13, 10, 46, 46, 115, 101, 99, 114, 101, 116]), "dot stuffing")
+
+print(str(t.passed) + " passed, " + str(t.failed) + " failed")

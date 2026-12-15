@@ -1,0 +1,10 @@
+Upstream references
+===================
+
+lettre/lettre
+  https://github.com/lettre/lettre
+  MIT License.
+
+emersion/go-smtp
+  https://github.com/emersion/go-smtp
+  MIT License.

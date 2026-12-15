@@ -1,1 +1,118 @@
-# smtp: public re-exports for tigr_smtp
+"""Sans-IO SMTP/ESMTP response parser and client command builder."""
+
+class SmtpReply:
+    code: int
+    lines: list[str]
+    complete: bool
+    error: str
+    def __init__(self) -> None:
+        self.code = 0
+        self.lines = []
+        self.complete = False
+        self.error = ""
+
+def _ascii(text: str) -> list[int]:
+    out: list[int] = []
+    for ch in text:
+        out.append(ord(ch))
+    return out
+
+def _cmd(text: str) -> list[int]:
+    return _ascii(text + "\r\n")
+
+def _b64(text: str) -> str:
+    alphabet: str = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+    raw: list[u8] = text.encode_utf8z()
+    n: int = len(raw) - 1
+    out: list[str] = []
+    i: int = 0
+    while i + 3 <= n:
+        a: int = int(raw[i]); b: int = int(raw[i + 1]); c: int = int(raw[i + 2])
+        out.append(alphabet[a >> 2] + alphabet[((a & 3) << 4) | (b >> 4)] + alphabet[((b & 15) << 2) | (c >> 6)] + alphabet[c & 63])
+        i += 3
+    left: int = n - i
+    if left == 1:
+        a = int(raw[i]); out.append(alphabet[a >> 2] + alphabet[(a & 3) << 4] + "==")
+    elif left == 2:
+        a = int(raw[i]); b = int(raw[i + 1])
+        out.append(alphabet[a >> 2] + alphabet[((a & 3) << 4) | (b >> 4)] + alphabet[(b & 15) << 2] + "=")
+    return "".join(out)
+
+def smtp_reply(data: list[int]) -> SmtpReply:
+    """Parse a complete SMTP reply, including multiline replies."""
+    r: SmtpReply = SmtpReply()
+    line: list[int] = []
+    code: int = 0
+    for b in data:
+        if b != 10:
+            line.append(b)
+            continue
+        if len(line) > 0 and line[len(line) - 1] == 13:
+            line = line[0:len(line) - 1]
+        if len(line) < 3:
+            r.error = "short-reply"; return r
+        c0: int = line[0] - 48; c1: int = line[1] - 48; c2: int = line[2] - 48
+        if c0 < 0 or c0 > 9 or c1 < 0 or c1 > 9 or c2 < 0 or c2 > 9:
+            r.error = "reply-code"; return r
+        current: int = c0 * 100 + c1 * 10 + c2
+        if code == 0: code = current
+        if current != code:
+            r.error = "reply-code-mismatch"; return r
+        raw: list[u8] = []
+        for x in line[4:len(line)]: raw.append(u8(x))
+        if len(line) <= 3:
+            r.error = "reply-separator"; return r
+        r.lines.append(raw.decode_utf8())
+        if line[3] == 32:
+            r.code = code; r.complete = True; return r
+        if line[3] != 45:
+            r.error = "reply-separator"; return r
+        line = []
+    r.code = code
+    return r
+
+def ehlo(hostname: str) -> list[int]: return _cmd("EHLO " + hostname)
+def helo(hostname: str) -> list[int]: return _cmd("HELO " + hostname)
+def starttls() -> list[int]: return _cmd("STARTTLS")
+
+def auth_plain(username: str, password: str) -> list[int]:
+    if username.find("\r") >= 0 or username.find("\n") >= 0 or password.find("\r") >= 0 or password.find("\n") >= 0:
+        raise ValueError("smtp: credentials contain line breaks")
+    return _cmd("AUTH PLAIN " + _b64("\x00" + username + "\x00" + password))
+
+def mail_from(address: str) -> list[int]: return _cmd("MAIL FROM:<" + address + ">")
+def rcpt_to(address: str) -> list[int]: return _cmd("RCPT TO:<" + address + ">")
+def data_start() -> list[int]: return _cmd("DATA")
+
+def data_body(body: str) -> list[int]:
+    """Dot-stuff message lines and terminate DATA with CRLF-dot-CRLF."""
+    out: list[int] = []
+    line: str = ""
+    for ch in body:
+        if ch == "\n":
+            if len(line) > 0 and line[0] == ".": out.extend(_ascii("."))
+            out.extend(_ascii(line + "\r\n")); line = ""
+        elif ch != "\r":
+            line += ch
+    if len(line) > 0:
+        if line[0] == ".": out.extend(_ascii("."))
+        out.extend(_ascii(line + "\r\n"))
+    out.extend(_ascii(".\r\n"))
+    return out
+
+def quit() -> list[int]: return _cmd("QUIT")
+
+class SmtpSession:
+    tls: bool
+    authenticated: bool
+    greeted: bool
+    error: str
+    def __init__(self) -> None:
+        self.tls = False; self.authenticated = False; self.greeted = False; self.error = ""
+    def receive(self, reply: SmtpReply, expected: int) -> bool:
+        if not reply.complete or reply.code < 200 or reply.code >= 400:
+            self.error = "smtp-reply"; return False
+        if expected == 220 or expected == 250: self.greeted = True
+        return True
+    def mark_tls(self) -> None: self.tls = True
+    def mark_authenticated(self) -> None: self.authenticated = True

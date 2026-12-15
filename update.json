@@ -1,10 +1,10 @@
 {
   "name": "tigr_smtp",
   "description": "SMTP and ESMTP sans-IO client commands AUTH STARTTLS and message submission.",
-  "summary": "",
-  "domain": "",
-  "use_when": "",
-  "keywords": [],
+  "summary": "Sans-IO SMTP/ESMTP reply parser and command builder with AUTH PLAIN, STARTTLS and dot-stuffed DATA.",
+  "domain": "networking",
+  "use_when": "Drive an SMTP submission session over a caller-owned TCP or TLS transport.",
+  "keywords": ["smtp", "esmtp", "starttls", "auth", "email", "submission"],
   "latest": "",
   "versions": {},
   "imports": [
